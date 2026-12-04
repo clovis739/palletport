@@ -14,9 +14,9 @@ import { getI18n } from "@/i18n/server";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const PILL: Record<NavTone, string> = {
-  primary: "shrink-0 rounded-full bg-ink px-3 py-1.5 font-semibold text-white hover:bg-ink-2",
-  urgent: "shrink-0 rounded-full px-3 py-1.5 font-semibold text-rust hover:bg-sand",
-  default: "shrink-0 rounded-full px-3 py-1.5 font-semibold hover:bg-sand",
+  primary: "shrink-0 rounded-full bg-ink px-2.5 py-1.5 xl:px-3 font-semibold text-white hover:bg-ink-2",
+  urgent: "shrink-0 rounded-full px-2.5 py-1.5 font-semibold text-rust hover:bg-sand xl:px-3",
+  default: "shrink-0 rounded-full px-2.5 py-1.5 font-semibold hover:bg-sand xl:px-3",
 };
 
 /** Storefront header. Quick links (Admin → Site → Navigation) are grouped under "Shop"; DB categories under "Categories" (a mega menu by department group). */
@@ -44,8 +44,8 @@ export async function Header() {
     <header className="relative top-0 z-40 bg-white [@media(min-height:560px)]:sticky">
       <div className="container-pp flex h-16 items-center gap-3 sm:gap-4 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-6">
         <Link href={lh("/")} className="shrink-0 justify-self-start text-ink"><Logo /></Link>
-        {/* Centre: three drop-downs on large screens; the search box takes this spot on tablets. */}
-        <div className="hidden min-w-0 items-center justify-center gap-1 whitespace-nowrap text-sm lg:flex" aria-label={t("Shop")} role="navigation">
+        {/* Centre: three drop-downs on large screens. */}
+        <div className="hidden min-w-0 items-center justify-center gap-0.5 overflow-x-auto whitespace-nowrap text-sm [scrollbar-width:none] lg:flex xl:gap-1 [&::-webkit-scrollbar]:hidden" aria-label={t("Shop")} role="navigation">
           {shopLinks.length > 0 && (
             <NavDropdown item={{ label: t("Shop"), href: lh("/lots") }} allLabel={t("All lots")} childLinks={shopLinks} className={PILL.default} />
           )}
@@ -59,19 +59,11 @@ export async function Header() {
             <NavDropdown key={`${item.href}-${i}`} item={item} childLinks={item.children ?? []} className={PILL[tones[i]]} />
           ))}
         </div>
-        <form action={lh("/search")} className="relative hidden flex-1 md:block lg:hidden">
-          <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          <input name="q" type="search" aria-label={t("Search lots")} placeholder={t("Search products, brands, SKUs…")} className="input rounded-full pl-10" />
-        </form>
         <nav className="relative ml-auto flex shrink-0 items-center gap-1 justify-self-end whitespace-nowrap text-sm font-medium sm:gap-2 lg:ml-0 lg:gap-3">
-          {/* Search: icon on small desktops (1024–1279px), full box from 1280px so the bar never wraps. */}
-          <Link href={lh("/search")} className="hidden h-10 w-10 place-items-center rounded-full hover:bg-sand lg:grid xl:hidden" aria-label={t("Search lots")}>
+          {/* Search: an icon only (no search box in the header). */}
+          <Link href={lh("/search")} className="hidden h-10 w-10 place-items-center rounded-full hover:bg-sand md:grid" aria-label={t("Search lots")}>
             <Search aria-hidden className="h-5 w-5" strokeWidth={1.8} />
           </Link>
-          <form action={lh("/search")} className="relative hidden xl:block xl:w-52 2xl:w-64">
-            <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input name="q" type="search" aria-label={t("Search lots")} placeholder={t("Search lots…")} className="input rounded-full pl-10" />
-          </form>
           {staff && (
             <Link href="/dashboard" className="hidden items-center gap-1.5 rounded-full bg-sand px-3 py-2 font-semibold hover:bg-line xl:inline-flex">
               <LayoutDashboard aria-hidden className="h-4 w-4" /> {t("Admin")}
@@ -96,9 +88,10 @@ export async function Header() {
             </>
           ) : (
             <>
-              <div className="hidden items-center gap-3 sm:flex">
-                <Link href={lh("/login")} className="inline-flex h-10 items-center rounded-full px-4 font-semibold hover:bg-sand">{t("Sign in")}</Link>
-                <Link href={lh("/register")} className="btn-dark h-10 shrink-0 px-5">{t("Create account")}</Link>
+              <div className="hidden items-center gap-2 sm:flex xl:gap-3">
+                <Link href={lh("/login")} className="inline-flex h-10 items-center rounded-full px-3 font-semibold hover:bg-sand xl:px-4">{t("Sign in")}</Link>
+                {/* Hidden on small desktops (1024–1279px), where the centre menus need the room (Spanish labels are longer); the drawer and sign-in page still offer it. */}
+                <Link href={lh("/register")} className="btn-dark h-10 shrink-0 px-5 lg:hidden xl:inline-flex">{t("Create account")}</Link>
               </div>
             </>
           )}

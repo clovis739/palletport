@@ -12,8 +12,8 @@ const PROTECTED = ["/cart", "/checkout", "/orders", "/account"]; // the admin (/
  *  2. Admin — /dashboard 404s for anyone whose session isn't a staff role.
  *  3. Maintenance — MAINTENANCE_MODE=1 serves /maintenance with HTTP 503 (admins can bypass with ?bypass=MAINTENANCE_BYPASS).
  *  4. Auth — signed-out users are sent to /login; an expired/invalid session shows the "session expired" notice.
- *  5. Language — /es/… is served in Spanish (rewritten to the same page with the x-locale header) and remembered
- *     in a cookie; a visitor who chose Spanish is sent to the /es version of English links; ?lang=en switches back.
+ *  5. Language — English is the default at the normal URLs. /es/… is served in Spanish (rewritten to the same page
+ *     with the x-locale header); ?lang=en switches back to the English URL.
  */
 export async function middleware(req: NextRequest) {
   const { search } = req.nextUrl;
@@ -45,12 +45,8 @@ export async function middleware(req: NextRequest) {
     url.pathname = pathname;
     return NextResponse.redirect(url, 308);
   }
-  // 5c. Visitor chose Spanish earlier and followed an English link: keep them in Spanish.
-  if (!isEs && pageRequest && req.cookies.get(LOCALE_COOKIE)?.value === "es" && !req.headers.get("next-action")) {
-    const url = req.nextUrl.clone();
-    url.pathname = pathname === "/" ? "/es" : `/es${pathname}`;
-    return NextResponse.redirect(url, 307);
-  }
+  // English is the default: plain URLs always render in English, whatever language was used before.
+  // Spanish is served only under /es (internal links on Spanish pages already point to /es/…).
 
   // 1. Force HTTPS in production.
   const proto = req.headers.get("x-forwarded-proto");
