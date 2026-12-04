@@ -47,7 +47,14 @@ export const getPublicStoredSettings = cache(async () => {
 
 function setKey<K extends SettingsKey>(out: SettingsMap, key: K, raw: string) {
   try {
-    const merged = deepMerge(DEFAULTS[key], JSON.parse(raw));
+    const saved = JSON.parse(raw);
+    // Earlier contact settings could store an empty pickup button label. Recover that
+    // required label before validation, preserving the owner's other contact edits.
+    if (key === "contact" && saved && typeof saved === "object" &&
+        (typeof saved.pickupSubmitLabel === "string" && !saved.pickupSubmitLabel.trim())) {
+      saved.pickupSubmitLabel = DEFAULTS.contact.pickupSubmitLabel;
+    }
+    const merged = deepMerge(DEFAULTS[key], saved);
     const parsed = SETTINGS_SCHEMAS[key].safeParse(merged);
     if (parsed.success) out[key] = upgrade(key, parsed.data as SettingsMap[K]);
     else if (process.env.NODE_ENV !== "production") console.warn(`[settings] "${key}" failed validation, using defaults`, parsed.error.issues[0]);
